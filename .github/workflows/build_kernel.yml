@@ -35,8 +35,15 @@ jobs:
           export CROSS_COMPILE=aarch64-linux-gnu-
           export CROSS_COMPILE_ARM32=arm-linux-gnueabi-
           
-          make O=out ARCH=arm64 r1q.config
-          make -j$(nproc) O=out ARCH=arm64
+          # Explicitly create the .config file from your r1q config
+          mkdir -p out
+          cp arch/arm64/configs/r1q.config out/.config
+          
+          # Update the config to resolve dependencies
+          make O=out ARCH=arm64 LLVM=1 olddefconfig
+          
+          # Compile the kernel using Clang
+          make -j$(nproc) O=out ARCH=arm64 LLVM=1
 
       - name: Package with AnyKernel3
         run: |
